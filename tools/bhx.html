@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="mobile-web-app-capable" content="yes">
-    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black">
     <meta name="apple-mobile-web-app-title" content="Ghi Tem">
     <meta name="theme-color" content="#020617">
     <link rel="manifest" href="./bhx-manifest.json">
@@ -29,17 +29,28 @@
             -webkit-touch-callout: none;
         }
         html, body {
+            margin: 0;
+            padding: 0;
+            width: 100%;
             height: 100%;
+            background-color: #020617;
             overflow: hidden;
             overscroll-behavior: none;
             touch-action: manipulation;
         }
-        /* Use explicit CSS for iOS standalone safe areas instead of dvh/arbitrary classes */
+        /* Use explicit CSS for iOS standalone safe areas */
         .safe-top {
-            padding-top: max(0.75rem, calc(env(safe-area-inset-top) + 0.25rem));
+            padding-top: max(0.75rem, env(safe-area-inset-top));
         }
         .safe-bottom {
-            padding-bottom: max(1.25rem, env(safe-area-inset-bottom));
+            padding-bottom: max(1rem, env(safe-area-inset-bottom));
+        }
+        /* Scale stamp number dynamically against the result box itself */
+        .stamp-box {
+            container-type: size;
+        }
+        #display-stamp {
+            font-size: clamp(48px, min(74cqh, 38cqw), 152px);
         }
         .key-btn {
             transition: transform 0.06s ease, background-color 0.08s ease;
@@ -57,7 +68,8 @@
         }
     </style>
 </head>
-<body class="bg-slate-950 text-slate-100 flex flex-col justify-between select-none max-w-md mx-auto">
+<body class="bg-slate-950 text-slate-100 select-none">
+    <div id="app" class="fixed inset-0 w-full max-w-md mx-auto flex flex-col justify-between bg-slate-950 overflow-hidden">
 
     <!-- 1. THANH TRÊN CÙNG TỐI GIẢN -->
     <header class="px-4 safe-top pb-1.5 flex items-center justify-between gap-2 shrink-0">
@@ -80,11 +92,11 @@
     </header>
 
     <!-- 2. MÀN HÌNH HIỂN THỊ KẾT QUẢ CHÍNH (ĐỔI MÀU THEO MỨC GIẢM) -->
-    <main class="px-4 flex-1 flex flex-col justify-center min-h-0">
-        <div id="result-card" class="bg-slate-900 border-2 border-emerald-500/40 rounded-3xl p-4 flex flex-col items-center justify-between h-full max-h-[235px] shadow-2xl relative overflow-hidden transition-colors duration-150">
+    <main class="px-4 py-1.5 flex-1 flex flex-col min-h-0">
+        <div id="result-card" class="bg-slate-900 border-2 border-emerald-500/40 rounded-3xl p-4 flex flex-col items-center justify-between h-full shadow-2xl relative overflow-hidden transition-colors duration-150">
             
             <!-- Dòng trên: Giá gốc, Badge % giảm & Chấm tiến độ -->
-            <div class="w-full flex items-center justify-between gap-2">
+            <div class="w-full flex items-center justify-between gap-2 shrink-0">
                 <div class="flex items-baseline gap-2">
                     <span class="text-xs font-bold uppercase text-slate-500">Gốc:</span>
                     <span id="display-original" class="text-2xl sm:text-3xl font-black text-slate-600 tracking-tight">--,-</span>
@@ -104,14 +116,14 @@
             </div>
 
             <!-- Số viết lên tem CỰC LỚN ở trung tâm -->
-            <div class="my-auto text-center">
-                <div id="display-stamp" class="text-[80px] sm:text-[92px] font-black leading-none tracking-tighter text-slate-700 drop-shadow-sm">
+            <div class="w-full flex-1 min-h-0 flex items-center justify-center stamp-box text-center">
+                <div id="display-stamp" class="font-black leading-none tracking-tight px-2 text-slate-700 drop-shadow-sm">
                     --
                 </div>
             </div>
 
             <!-- Dòng giải thích siêu gọn bên dưới -->
-            <div id="display-formula" class="w-full text-center text-xs font-bold text-slate-400 bg-slate-950/70 py-1.5 px-3 rounded-xl border border-slate-800/80 truncate">
+            <div id="display-formula" class="w-full shrink-0 text-center text-xs font-bold text-slate-400 bg-slate-950/70 py-1.5 px-3 rounded-xl border border-slate-800/80 truncate">
                 Bấm 3 số (VD: 3-4-5) để tự động tính
             </div>
         </div>
@@ -172,6 +184,7 @@
             </button>
         </div>
     </footer>
+    </div>
 
     <script>
         // ============================================================
@@ -240,6 +253,7 @@
         const elOriginal = document.getElementById('display-original');
         const elBadge = document.getElementById('display-badge');
         const elStamp = document.getElementById('display-stamp');
+        const STAMP_BASE_CLASS = "font-black leading-none tracking-tight px-2";
         const elFormula = document.getElementById('display-formula');
         const elDots = document.getElementById('digit-dots');
         const elHistory = document.getElementById('history-strip');
@@ -278,7 +292,7 @@
             elBadge.textContent = `-${percent}%`;
             elBadge.className = `px-2.5 py-0.5 rounded-lg text-xs font-black border ${theme.badgeClass}`;
 
-            elCard.className = `bg-slate-900 border-2 ${theme.cardBorder} rounded-3xl p-4 flex flex-col items-center justify-between h-full max-h-[235px] shadow-2xl relative overflow-hidden transition-colors duration-150`;
+            elCard.className = `bg-slate-900 border-2 ${theme.cardBorder} rounded-3xl p-4 flex flex-col items-center justify-between h-full shadow-2xl relative overflow-hidden transition-colors duration-150`;
 
             // 2. Cập nhật trạng thái 3 nút chọn mức giảm
             [25, 40, 50].forEach(p => {
@@ -354,7 +368,7 @@
             elOriginal.textContent = targetDigits === 3 ? '--,-' : '---,-';
             elOriginal.className = "text-2xl sm:text-3xl font-black text-slate-600 tracking-tight";
             elStamp.textContent = '--';
-            elStamp.className = "text-[80px] sm:text-[92px] font-black leading-none tracking-tighter text-slate-700";
+            elStamp.className = `${STAMP_BASE_CLASS} text-slate-700`;
             elFormula.textContent = customFormula || `Bấm ${targetDigits} số (VD: ${targetDigits === 3 ? '3-4-5' : '1-2-5-4'}) để tự động tính`;
         }
 
@@ -370,7 +384,7 @@
             const draftRes = calculateTag(draftVal, currentDiscount);
 
             elStamp.textContent = draftRes.tag;
-            elStamp.className = "text-[80px] sm:text-[92px] font-black leading-none tracking-tighter text-slate-600/80";
+            elStamp.className = `${STAMP_BASE_CLASS} text-slate-600/80`;
             elFormula.innerHTML = `${prefixNote}Đang nhập <span class="text-amber-400">${rawDigits.length}/${targetDigits}</span> số • Giảm ${currentDiscount}% (tạm tính ~${draftRes.tag})`;
         }
 
@@ -382,7 +396,7 @@
             elOriginal.className = "text-2xl sm:text-3xl font-black text-slate-200 tracking-tight";
 
             elStamp.textContent = res.tag;
-            elStamp.className = `text-[80px] sm:text-[92px] font-black leading-none tracking-tighter ${theme.stampText} drop-shadow-sm animate-pop`;
+            elStamp.className = `${STAMP_BASE_CLASS} ${theme.stampText} drop-shadow-sm animate-pop`;
             void elStamp.offsetWidth;
             flashCard();
 
