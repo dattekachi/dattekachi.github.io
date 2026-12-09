@@ -1,0 +1,524 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="Ghi Tem">
+    <meta name="theme-color" content="#020617">
+    <link rel="manifest" href="./bhx-manifest.json">
+    <link rel="apple-touch-icon" sizes="180x180" href="./bhx-icon-180.png">
+    <link rel="icon" type="image/png" sizes="192x192" href="./bhx-icon-192.png">
+    <title>Ghi Tem Giảm Giá Siêu Tốc (40% • 25% • 50%)</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;700;800;900&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: { sans: ['Inter', 'sans-serif'] }
+                }
+            }
+        }
+    </script>
+    <style>
+        * {
+            -webkit-tap-highlight-color: transparent;
+            -webkit-touch-callout: none;
+        }
+        html, body {
+            height: 100dvh;
+            overflow: hidden;
+            overscroll-behavior: none;
+            touch-action: manipulation;
+        }
+        .key-btn {
+            transition: transform 0.06s ease, background-color 0.08s ease;
+        }
+        .key-btn:active {
+            transform: scale(0.94);
+            background-color: #e2e8f0;
+        }
+        @keyframes popIn {
+            0% { transform: scale(0.92); opacity: 0.7; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+        .animate-pop {
+            animation: popIn 0.14s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+    </style>
+</head>
+<body class="bg-slate-950 text-slate-100 flex flex-col justify-between select-none max-w-md mx-auto">
+
+    <!-- 1. THANH TRÊN CÙNG TỐI GIẢN -->
+    <header class="px-4 pt-[max(0.75rem,env(safe-area-inset-top))] pb-1.5 flex items-center justify-between gap-2 shrink-0">
+        <div class="flex items-center gap-2">
+            <span id="header-dot" class="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse"></span>
+            <h1 id="header-title" class="font-black text-sm tracking-wide uppercase text-emerald-400">Giảm 40% • Ghi Tem</h1>
+        </div>
+
+        <!-- Chuyển nhanh 3 số (34,5) hoặc 4 số (125,4) -->
+        <div class="flex bg-slate-900 p-0.5 rounded-xl border border-slate-800 text-xs font-extrabold">
+            <button id="mode-3" onclick="setDigitMode(3)"
+                class="px-2.5 py-1.5 rounded-lg bg-slate-700 text-white transition-all">
+                3 số (34,5)
+            </button>
+            <button id="mode-4" onclick="setDigitMode(4)"
+                class="px-2.5 py-1.5 rounded-lg text-slate-400 hover:text-white transition-all">
+                4 số (125,4)
+            </button>
+        </div>
+    </header>
+
+    <!-- 2. MÀN HÌNH HIỂN THỊ KẾT QUẢ CHÍNH (ĐỔI MÀU THEO MỨC GIẢM) -->
+    <main class="px-4 flex-1 flex flex-col justify-center min-h-0">
+        <div id="result-card" class="bg-slate-900 border-2 border-emerald-500/40 rounded-3xl p-4 flex flex-col items-center justify-between h-full max-h-[235px] shadow-2xl relative overflow-hidden transition-colors duration-150">
+            
+            <!-- Dòng trên: Giá gốc, Badge % giảm & Chấm tiến độ -->
+            <div class="w-full flex items-center justify-between gap-2">
+                <div class="flex items-baseline gap-2">
+                    <span class="text-xs font-bold uppercase text-slate-500">Gốc:</span>
+                    <span id="display-original" class="text-2xl sm:text-3xl font-black text-slate-600 tracking-tight">--,-</span>
+                </div>
+
+                <div class="flex items-center gap-2.5">
+                    <span id="display-badge" class="px-2.5 py-0.5 rounded-lg text-xs font-black bg-emerald-500/20 text-emerald-400 border border-emerald-500/30">
+                        -40%
+                    </span>
+                    <!-- Chấm tiến độ nhập số (3 hoặc 4 chấm) -->
+                    <div id="digit-dots" class="flex items-center gap-1.5">
+                        <span class="w-2.5 h-2.5 rounded-full bg-slate-700"></span>
+                        <span class="w-2.5 h-2.5 rounded-full bg-slate-700"></span>
+                        <span class="w-2.5 h-2.5 rounded-full bg-slate-700"></span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Số viết lên tem CỰC LỚN ở trung tâm -->
+            <div class="my-auto text-center">
+                <div id="display-stamp" class="text-[80px] sm:text-[92px] font-black leading-none tracking-tighter text-slate-700 drop-shadow-sm">
+                    --
+                </div>
+            </div>
+
+            <!-- Dòng giải thích siêu gọn bên dưới -->
+            <div id="display-formula" class="w-full text-center text-xs font-bold text-slate-400 bg-slate-950/70 py-1.5 px-3 rounded-xl border border-slate-800/80 truncate">
+                Bấm 3 số (VD: 3-4-5) để tự động tính
+            </div>
+        </div>
+    </main>
+
+    <!-- 3. THANH CHỌN 3 MỨC GIẢM GIÁ (40% Ở TRUNG TÂM DỄ CHẠM NHẤT) -->
+    <section class="px-4 pt-2 pb-1 shrink-0">
+        <div class="grid grid-cols-3 gap-2 bg-slate-900/90 p-1.5 rounded-2xl border border-slate-800">
+            <!-- 25%: Thịt đặc biệt (Xanh dương) -->
+            <button type="button" id="disc-25" onclick="setDiscount(25)"
+                class="py-2 px-1 rounded-xl font-black text-xs sm:text-sm flex flex-col items-center justify-center leading-tight text-slate-400 hover:text-sky-300 transition-all">
+                <span>-25%</span>
+            </button>
+
+            <!-- 40%: Mặc định / Dùng nhiều nhất (Xanh lá ngọc - Vị trí ngón cái trung tâm) -->
+            <button type="button" id="disc-40" onclick="setDiscount(40)"
+                class="py-2 px-1 rounded-xl font-black text-sm sm:text-base flex flex-col items-center justify-center leading-tight bg-emerald-500 text-slate-950 shadow-md shadow-emerald-500/20 transition-all">
+                <span>-40%</span>
+            </button>
+
+            <!-- 50%: Hàng tồn cuối giờ (Cam đỏ) -->
+            <button type="button" id="disc-50" onclick="setDiscount(50)"
+                class="py-2 px-1 rounded-xl font-black text-xs sm:text-sm flex flex-col items-center justify-center leading-tight text-slate-400 hover:text-orange-300 transition-all">
+                <span>-50%</span>
+            </button>
+        </div>
+    </section>
+
+    <!-- 4. DẢI LỊCH SỬ 1 DÒNG (HIỂN THỊ RÕ GIÁ GỐC, % GIẢM VÀ GIÁ TEM) -->
+    <section class="px-4 py-1.5 shrink-0 flex items-center justify-between gap-2">
+        <div id="history-strip" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar flex-1 py-0.5">
+            <span class="text-[11px] text-slate-500 font-medium">Lịch sử tem sẽ hiện tại đây...</span>
+        </div>
+        <button id="btn-clear-hist" onclick="clearHistory()" class="hidden shrink-0 text-[11px] font-bold text-slate-400 hover:text-red-400 px-2.5 py-1 rounded-lg bg-slate-900 border border-slate-800">
+            Xóa
+        </button>
+    </section>
+
+    <!-- 5. BÀN PHÍM SỐ LỚN 3x4 TỐI ƯU NGÓN CÁI -->
+    <footer class="px-3 pt-1 pb-[max(1.25rem,env(safe-area-inset-bottom))] bg-slate-950 shrink-0 h-[50dvh] max-h-[395px] flex flex-col">
+        <div class="grid grid-cols-3 grid-rows-4 gap-2 flex-1">
+            <button type="button" onclick="inputDigit('7')" class="key-btn bg-slate-800/90 hover:bg-slate-800 text-white font-black text-3xl rounded-2xl border border-slate-700/70 shadow-sm">7</button>
+            <button type="button" onclick="inputDigit('8')" class="key-btn bg-slate-800/90 hover:bg-slate-800 text-white font-black text-3xl rounded-2xl border border-slate-700/70 shadow-sm">8</button>
+            <button type="button" onclick="inputDigit('9')" class="key-btn bg-slate-800/90 hover:bg-slate-800 text-white font-black text-3xl rounded-2xl border border-slate-700/70 shadow-sm">9</button>
+
+            <button type="button" onclick="inputDigit('4')" class="key-btn bg-slate-800/90 hover:bg-slate-800 text-white font-black text-3xl rounded-2xl border border-slate-700/70 shadow-sm">4</button>
+            <button type="button" onclick="inputDigit('5')" class="key-btn bg-slate-800/90 hover:bg-slate-800 text-white font-black text-3xl rounded-2xl border border-slate-700/70 shadow-sm">5</button>
+            <button type="button" onclick="inputDigit('6')" class="key-btn bg-slate-800/90 hover:bg-slate-800 text-white font-black text-3xl rounded-2xl border border-slate-700/70 shadow-sm">6</button>
+
+            <button type="button" onclick="inputDigit('1')" class="key-btn bg-slate-800/90 hover:bg-slate-800 text-white font-black text-3xl rounded-2xl border border-slate-700/70 shadow-sm">1</button>
+            <button type="button" onclick="inputDigit('2')" class="key-btn bg-slate-800/90 hover:bg-slate-800 text-white font-black text-3xl rounded-2xl border border-slate-700/70 shadow-sm">2</button>
+            <button type="button" onclick="inputDigit('3')" class="key-btn bg-slate-800/90 hover:bg-slate-800 text-white font-black text-3xl rounded-2xl border border-slate-700/70 shadow-sm">3</button>
+
+            <button type="button" onclick="clearBuffer()" class="key-btn bg-red-950/60 hover:bg-red-900/60 text-red-400 font-extrabold text-xl rounded-2xl border border-red-900/50">C</button>
+            <button type="button" onclick="inputDigit('0')" class="key-btn bg-slate-800/90 hover:bg-slate-800 text-white font-black text-3xl rounded-2xl border border-slate-700/70 shadow-sm">0</button>
+            <button type="button" onclick="backspaceBuffer()" aria-label="Xóa 1 số hoặc sửa số vừa chốt" class="key-btn bg-amber-950/60 hover:bg-amber-900/60 text-amber-400 font-extrabold text-2xl rounded-2xl border border-amber-900/50 flex flex-col items-center justify-center leading-none gap-0.5">
+                <span>⌫</span>
+            </button>
+        </div>
+    </footer>
+
+    <script>
+        // ============================================================
+        // CẤU HÌNH 3 MỨC GIẢM GIÁ & BẢNG MÀU NHẬN DIỆN TỨC THÌ
+        // ============================================================
+        const DISCOUNT_THEMES = {
+            40: {
+                percent: 40,
+                multiplier: 0.6,
+                label: 'Thường dùng',
+                dotClass: 'bg-emerald-400',
+                headerText: 'text-emerald-400',
+                cardBorder: 'border-emerald-500/40',
+                cardFlash: ['border-emerald-400', 'bg-emerald-950/25'],
+                badgeClass: 'bg-emerald-500/20 text-emerald-400 border-emerald-500/30',
+                stampText: 'text-emerald-400',
+                btnActive: 'bg-emerald-500 text-slate-950 shadow-md shadow-emerald-500/25',
+                btnInactive: 'text-slate-400 hover:text-emerald-300',
+                histCard: 'bg-emerald-950/70 border-emerald-700/70 text-emerald-200',
+                histBadge: 'bg-emerald-500/20 text-emerald-300',
+                histTag: 'text-emerald-400'
+            },
+            25: {
+                percent: 25,
+                multiplier: 0.75,
+                label: 'Đặc biệt',
+                dotClass: 'bg-sky-400',
+                headerText: 'text-sky-400',
+                cardBorder: 'border-sky-500/40',
+                cardFlash: ['border-sky-400', 'bg-sky-950/25'],
+                badgeClass: 'bg-sky-500/20 text-sky-400 border-sky-500/30',
+                stampText: 'text-sky-400',
+                btnActive: 'bg-sky-500 text-slate-950 shadow-md shadow-sky-500/25',
+                btnInactive: 'text-slate-400 hover:text-sky-300',
+                histCard: 'bg-sky-950/70 border-sky-700/70 text-sky-200',
+                histBadge: 'bg-sky-500/20 text-sky-300',
+                histTag: 'text-sky-400'
+            },
+            50: {
+                percent: 50,
+                multiplier: 0.5,
+                label: 'Cuối giờ',
+                dotClass: 'bg-orange-400',
+                headerText: 'text-orange-400',
+                cardBorder: 'border-orange-500/45',
+                cardFlash: ['border-orange-400', 'bg-orange-950/25'],
+                badgeClass: 'bg-orange-500/20 text-orange-400 border-orange-500/30',
+                stampText: 'text-orange-400',
+                btnActive: 'bg-orange-500 text-slate-950 shadow-md shadow-orange-500/25',
+                btnInactive: 'text-slate-400 hover:text-orange-300',
+                histCard: 'bg-orange-950/70 border-orange-700/70 text-orange-200',
+                histBadge: 'bg-orange-500/20 text-orange-300',
+                histTag: 'text-orange-400'
+            }
+        };
+
+        let currentDiscount = 40;  // Mặc định 40%
+        let targetDigits = 3;      // 3 số (VD: 345 -> 34,5) hoặc 4 số (VD: 1254 -> 125,4)
+        let rawDigits = '';        // Chuỗi chữ số đang gõ dở
+        let isShowingResult = false; // Đánh dấu màn hình đang hiển thị kết quả vừa chốt
+        let history = [];          // Lưu tối đa 15 tem gần nhất
+
+        const elHeaderDot = document.getElementById('header-dot');
+        const elHeaderTitle = document.getElementById('header-title');
+        const elCard = document.getElementById('result-card');
+        const elOriginal = document.getElementById('display-original');
+        const elBadge = document.getElementById('display-badge');
+        const elStamp = document.getElementById('display-stamp');
+        const elFormula = document.getElementById('display-formula');
+        const elDots = document.getElementById('digit-dots');
+        const elHistory = document.getElementById('history-strip');
+        const elBtnClearHist = document.getElementById('btn-clear-hist');
+
+        function haptic(ms = 12) {
+            if (navigator.vibrate) {
+                try { navigator.vibrate(ms); } catch (e) {}
+            }
+        }
+
+        function flashCard() {
+            const theme = DISCOUNT_THEMES[currentDiscount];
+            elCard.classList.remove(theme.cardBorder);
+            elCard.classList.add(...theme.cardFlash);
+            setTimeout(() => {
+                const activeTheme = DISCOUNT_THEMES[currentDiscount];
+                elCard.classList.remove('border-emerald-400', 'bg-emerald-950/25', 'border-sky-400', 'bg-sky-950/25', 'border-orange-400', 'bg-orange-950/25');
+                elCard.classList.add(activeTheme.cardBorder);
+            }, 220);
+        }
+
+        // Chuyển đổi mức giảm giá (40%, 25%, 50%)
+        function setDiscount(percent) {
+            if (!DISCOUNT_THEMES[percent]) return;
+            const prevDiscount = currentDiscount;
+            currentDiscount = percent;
+            const theme = DISCOUNT_THEMES[percent];
+            haptic(16);
+
+            // 1. Cập nhật Header & Badge
+            elHeaderDot.className = `w-2.5 h-2.5 rounded-full ${theme.dotClass} animate-pulse`;
+            elHeaderTitle.textContent = `Giảm ${percent}% • Ghi Tem`;
+            elHeaderTitle.className = `font-black text-sm tracking-wide uppercase ${theme.headerText}`;
+
+            elBadge.textContent = `-${percent}%`;
+            elBadge.className = `px-2.5 py-0.5 rounded-lg text-xs font-black border ${theme.badgeClass}`;
+
+            elCard.className = `bg-slate-900 border-2 ${theme.cardBorder} rounded-3xl p-4 flex flex-col items-center justify-between h-full max-h-[235px] shadow-2xl relative overflow-hidden transition-colors duration-150`;
+
+            // 2. Cập nhật trạng thái 3 nút chọn mức giảm
+            [25, 40, 50].forEach(p => {
+                const btn = document.getElementById(`disc-${p}`);
+                const t = DISCOUNT_THEMES[p];
+                const isSelected = p === percent;
+                const sizeClass = p === 40 ? 'text-sm sm:text-base' : 'text-xs sm:text-sm';
+                btn.className = `py-2 px-1 rounded-xl font-black ${sizeClass} flex flex-col items-center justify-center leading-tight transition-all ${isSelected ? t.btnActive : t.btnInactive}`;
+            });
+
+            // 3. Xử lý thông minh theo trạng thái hiện tại:
+            if (rawDigits.length > 0) {
+                // Đang nhập dở 1-2 số -> tính lại ngay số tạm tính theo mức giảm mới
+                renderDraftState();
+            } else if (isShowingResult && history.length > 0 && prevDiscount !== percent) {
+                // Vừa chốt xong một khay và người dùng bấm đổi mức giảm -> tự động cập nhật lại khay vừa chốt!
+                const lastItem = history[0];
+                const recalculated = calculateTag(lastItem.originalVal, percent);
+                recalculated.rawDigits = lastItem.rawDigits;
+                history[0] = recalculated;
+                renderCommittedResult(recalculated);
+                renderHistory();
+            }
+        }
+
+        // Chuyển chế độ 3 số / 4 số
+        function setDigitMode(count) {
+            targetDigits = count;
+            rawDigits = '';
+            isShowingResult = false;
+            haptic(15);
+
+            const btn3 = document.getElementById('mode-3');
+            const btn4 = document.getElementById('mode-4');
+            if (count === 3) {
+                btn3.className = "px-2.5 py-1.5 rounded-lg bg-slate-700 text-white transition-all";
+                btn4.className = "px-2.5 py-1.5 rounded-lg text-slate-400 hover:text-white transition-all";
+            } else {
+                btn4.className = "px-2.5 py-1.5 rounded-lg bg-slate-700 text-white transition-all";
+                btn3.className = "px-2.5 py-1.5 rounded-lg text-slate-400 hover:text-white transition-all";
+            }
+
+            resetDisplayToIdle();
+        }
+
+        function renderDots() {
+            let html = '';
+            for (let i = 0; i < targetDigits; i++) {
+                const active = i < rawDigits.length;
+                html += `<span class="w-2.5 h-2.5 rounded-full transition-colors ${active ? 'bg-amber-400' : 'bg-slate-700'}"></span>`;
+            }
+            elDots.innerHTML = html;
+        }
+
+        function fmtVN(num) {
+            return (Math.round(num * 1000) / 1000).toString().replace('.', ',');
+        }
+
+        // Tính toán & làm tròn lên nghiêm ngặt bù hao hụt (+1 kể cả khi tròn số nguyên)
+        function calculateTag(originalVal, discountPercent = currentDiscount) {
+            const theme = DISCOUNT_THEMES[discountPercent];
+            const exact = Math.round(originalVal * theme.multiplier * 1e6) / 1e6;
+            const isExactInt = Math.abs(exact - Math.round(exact)) < 1e-7;
+            const floored = Math.floor(exact + 1e-9);
+            const isNearThreshold = !isExactInt && (exact - floored) >= 0.9 - 1e-7;
+            const tag = floored + 1;
+            return { originalVal, exact, tag, isExactInt, isNearThreshold, discountPercent };
+        }
+
+        function resetDisplayToIdle(customFormula = null) {
+            isShowingResult = false;
+            renderDots();
+            elOriginal.textContent = targetDigits === 3 ? '--,-' : '---,-';
+            elOriginal.className = "text-2xl sm:text-3xl font-black text-slate-600 tracking-tight";
+            elStamp.textContent = '--';
+            elStamp.className = "text-[80px] sm:text-[92px] font-black leading-none tracking-tighter text-slate-700";
+            elFormula.textContent = customFormula || `Bấm ${targetDigits} số (VD: ${targetDigits === 3 ? '3-4-5' : '1-2-5-4'}) để tự động tính`;
+        }
+
+        function renderDraftState(prefixNote = '') {
+            isShowingResult = false;
+            renderDots();
+            const pad = rawDigits.padEnd(targetDigits, '_');
+            const formattedPreview = pad.slice(0, -1) + ',' + pad.slice(-1);
+            elOriginal.textContent = formattedPreview;
+            elOriginal.className = "text-2xl sm:text-3xl font-black text-amber-400 tracking-wider";
+
+            const draftVal = parseInt(rawDigits.padEnd(targetDigits, '0'), 10) / 10;
+            const draftRes = calculateTag(draftVal, currentDiscount);
+
+            elStamp.textContent = draftRes.tag;
+            elStamp.className = "text-[80px] sm:text-[92px] font-black leading-none tracking-tighter text-slate-600/80";
+            elFormula.innerHTML = `${prefixNote}Đang nhập <span class="text-amber-400">${rawDigits.length}/${targetDigits}</span> số • Giảm ${currentDiscount}% (tạm tính ~${draftRes.tag})`;
+        }
+
+        function renderCommittedResult(res) {
+            const theme = DISCOUNT_THEMES[res.discountPercent];
+            isShowingResult = true;
+
+            elOriginal.textContent = fmtVN(res.originalVal);
+            elOriginal.className = "text-2xl sm:text-3xl font-black text-slate-200 tracking-tight";
+
+            elStamp.textContent = res.tag;
+            elStamp.className = `text-[80px] sm:text-[92px] font-black leading-none tracking-tighter ${theme.stampText} drop-shadow-sm animate-pop`;
+            void elStamp.offsetWidth;
+            flashCard();
+
+            const multPercent = Math.round(theme.multiplier * 100);
+            const extraNote = res.isExactInt ? ' (+1 bù cân)' : '';
+            // Highlight near-threshold decimals (>= 0.90) where the rounding buffer is under 100 VND
+            const tailNote = res.isNearThreshold
+                ? ` • <span class="text-amber-300">Sát ngưỡng, cân nhắc +1</span>`
+                : `${extraNote} → tem <span class="${theme.stampText} font-black">${res.tag}</span>`;
+            elFormula.innerHTML = `${fmtVN(res.originalVal)} × ${multPercent}% = <span class="text-slate-200">${fmtVN(res.exact)}</span>${tailNote}`;
+
+            elDots.innerHTML = Array(targetDigits).fill(`<span class="w-2.5 h-2.5 rounded-full ${theme.dotClass}"></span>`).join('');
+        }
+
+        function inputDigit(d) {
+            haptic(10);
+            if (rawDigits.length >= targetDigits) rawDigits = '';
+            rawDigits += d;
+
+            if (rawDigits.length < targetDigits) {
+                renderDraftState();
+                return;
+            }
+
+            // Đủ số -> Tự động tính, chốt tem và đưa rawDigits về rỗng
+            const completedDigits = rawDigits;
+            const originalVal = parseInt(completedDigits, 10) / 10;
+            const res = calculateTag(originalVal, currentDiscount);
+            res.rawDigits = completedDigits;
+
+            haptic(25);
+            renderCommittedResult(res);
+
+            history.unshift(res);
+            if (history.length > 15) history.pop();
+            renderHistory();
+
+            rawDigits = '';
+        }
+
+        function backspaceBuffer() {
+            haptic(14);
+
+            if (rawDigits.length > 0) {
+                rawDigits = rawDigits.slice(0, -1);
+                if (rawDigits.length === 0) {
+                    resetDisplayToIdle();
+                } else {
+                    renderDraftState();
+                }
+                return;
+            }
+
+            // Hoàn tác mục vừa chốt ở đầu lịch sử
+            if (history.length > 0) {
+                const lastItem = history.shift();
+                renderHistory();
+
+                const itemDigits = lastItem.rawDigits || Math.round(lastItem.originalVal * 10).toString().padStart(targetDigits, '0');
+                if (itemDigits.length !== targetDigits) {
+                    targetDigits = itemDigits.length;
+                    const btn3 = document.getElementById('mode-3');
+                    const btn4 = document.getElementById('mode-4');
+                    if (targetDigits === 3) {
+                        btn3.className = "px-2.5 py-1.5 rounded-lg bg-slate-700 text-white transition-all";
+                        btn4.className = "px-2.5 py-1.5 rounded-lg text-slate-400 hover:text-white transition-all";
+                    } else {
+                        btn4.className = "px-2.5 py-1.5 rounded-lg bg-slate-700 text-white transition-all";
+                        btn3.className = "px-2.5 py-1.5 rounded-lg text-slate-400 hover:text-white transition-all";
+                    }
+                }
+
+                rawDigits = itemDigits.slice(0, -1);
+                if (rawDigits.length > 0) {
+                    renderDraftState('<span class="text-amber-300 font-extrabold">Đã hoàn tác:</span> ');
+                } else {
+                    resetDisplayToIdle();
+                }
+            }
+        }
+
+        function clearBuffer() {
+            haptic(15);
+            rawDigits = '';
+            resetDisplayToIdle();
+        }
+
+        function renderHistory() {
+            if (history.length === 0) {
+                elBtnClearHist.classList.add('hidden');
+                elHistory.innerHTML = '<span class="text-[11px] text-slate-500 font-medium">Lịch sử tem sẽ hiện tại đây...</span>';
+                return;
+            }
+
+            elBtnClearHist.classList.remove('hidden');
+            elHistory.innerHTML = history.map((item, idx) => {
+                const t = DISCOUNT_THEMES[item.discountPercent] || DISCOUNT_THEMES[40];
+                const cardStyle = idx === 0 ? t.histCard : 'bg-slate-900 border-slate-800 text-slate-400';
+                const tagStyle = idx === 0 ? `${t.histTag} text-sm` : 'text-slate-200';
+                return `
+                    <div class="shrink-0 px-2.5 py-1 rounded-xl border text-xs font-extrabold flex items-center gap-1.5 ${cardStyle}">
+                        <span>${fmtVN(item.originalVal)}</span>
+                        <span class="px-1 py-0.5 rounded text-[10px] font-black ${t.histBadge}">-${item.discountPercent}%</span>
+                        <span class="opacity-50">→</span>
+                        <span class="${tagStyle}">${item.tag}</span>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function clearHistory() {
+            haptic(15);
+            history = [];
+            renderHistory();
+            resetDisplayToIdle();
+        }
+
+        // Hỗ trợ bàn phím cứng trên máy tính (số 0-9, Backspace, Esc, phím tắt Q/W/E đổi nhanh 25%/40%/50%)
+        document.addEventListener('keydown', (e) => {
+            if (/^[0-9]$/.test(e.key)) {
+                e.preventDefault();
+                inputDigit(e.key);
+            } else if (e.key === 'Backspace') {
+                e.preventDefault();
+                backspaceBuffer();
+            } else if (e.key === 'Escape' || e.key === 'Delete') {
+                e.preventDefault();
+                clearBuffer();
+            } else if (e.key.toLowerCase() === 'q') {
+                setDiscount(25);
+            } else if (e.key.toLowerCase() === 'w') {
+                setDiscount(40);
+            } else if (e.key.toLowerCase() === 'e') {
+                setDiscount(50);
+            }
+        });
+
+        // Register Service Worker for offline PWA support
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', () => {
+                navigator.serviceWorker.register('./bhx-sw.js').catch(() => {});
+            });
+        }
+    </script>
+</body>
+</html>

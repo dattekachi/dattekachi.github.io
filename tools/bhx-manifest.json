@@ -1,0 +1,30 @@
+{
+  "name": "Ghi Tem Giảm Giá Siêu Tốc",
+  "short_name": "Ghi Tem",
+  "description": "Công cụ tính giá tem giảm giá nhanh (25%, 40%, 50%)",
+  "start_url": "./bhx.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#020617",
+  "theme_color": "#020617",
+  "icons": [
+    {
+      "src": "./bhx-icon-180.png",
+      "sizes": "180x180",
+      "type": "image/png"
+    },
+    {
+      "src": "./bhx-icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "./bhx-icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
