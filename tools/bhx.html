@@ -85,7 +85,7 @@
                 3 số (34,5)
             </button>
             <button id="mode-4" onclick="setDigitMode(4)"
-                class="px-2.5 py-1.5 rounded-lg text-slate-400 hover:text-white transition-all">
+                class="px-2.5 py-1.5 rounded-lg text-slate-400 transition-all">
                 4 số (125,4)
             </button>
         </div>
@@ -129,35 +129,58 @@
         </div>
     </main>
 
-    <!-- 3. THANH CHỌN 3 MỨC GIẢM GIÁ (40% Ở TRUNG TÂM DỄ CHẠM NHẤT) -->
-    <section class="px-4 pt-2 pb-1 shrink-0">
+    <!-- 3. THANH CHỌN MỨC GIẢM GIÁ (-40% & -25% GHI TEM + MENU KHÁC CHO -20%/-30%/-50%) -->
+    <section class="px-4 pt-2 pb-1 shrink-0 relative z-20">
+        <!-- Popover chọn mức giảm phụ (tính giá trả lời khách) -->
+        <div id="other-discount-menu" class="hidden absolute right-4 bottom-full mb-2 w-44 bg-slate-900 border border-slate-700 rounded-2xl p-1.5 shadow-2xl shadow-black/70 flex flex-col gap-1 z-30">
+            <div class="px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider text-slate-500">
+                Tính giá cho khách
+            </div>
+            <button type="button" id="disc-20" onclick="selectOtherDiscount(20)"
+                class="w-full py-2.5 px-3 rounded-xl font-black text-sm flex items-center justify-between text-slate-300 transition-all">
+                <span>-20%</span>
+                <span class="text-[11px] font-semibold opacity-60">× 80%</span>
+            </button>
+            <button type="button" id="disc-30" onclick="selectOtherDiscount(30)"
+                class="w-full py-2.5 px-3 rounded-xl font-black text-sm flex items-center justify-between text-slate-300 transition-all">
+                <span>-30%</span>
+                <span class="text-[11px] font-semibold opacity-60">× 70%</span>
+            </button>
+            <button type="button" id="disc-50" onclick="selectOtherDiscount(50)"
+                class="w-full py-2.5 px-3 rounded-xl font-black text-sm flex items-center justify-between text-slate-300 transition-all">
+                <span>-50%</span>
+                <span class="text-[11px] font-semibold opacity-60">× 50%</span>
+            </button>
+        </div>
+
         <div class="grid grid-cols-3 gap-2 bg-slate-900/90 p-1.5 rounded-2xl border border-slate-800">
-            <!-- 25%: Thịt đặc biệt (Xanh dương) -->
+            <!-- 25%: Ít dùng khi ghi tem (Xanh dương) -->
             <button type="button" id="disc-25" onclick="setDiscount(25)"
-                class="py-2 px-1 rounded-xl font-black text-xs sm:text-sm flex flex-col items-center justify-center leading-tight text-slate-400 hover:text-sky-300 transition-all">
+                class="py-2.5 px-1 rounded-xl font-black text-xs sm:text-sm flex items-center justify-center leading-tight text-slate-400 transition-all">
                 <span>-25%</span>
             </button>
 
-            <!-- 40%: Mặc định / Dùng nhiều nhất (Xanh lá ngọc - Vị trí ngón cái trung tâm) -->
+            <!-- 40%: Phổ biến nhất (Xanh lá ngọc - Vị trí ngón cái trung tâm, rộng nhất) -->
             <button type="button" id="disc-40" onclick="setDiscount(40)"
-                class="py-2 px-1 rounded-xl font-black text-sm sm:text-base flex flex-col items-center justify-center leading-tight bg-emerald-500 text-slate-950 shadow-md shadow-emerald-500/20 transition-all">
+                class="py-2.5 px-1 rounded-xl font-black text-sm sm:text-base flex items-center justify-center leading-tight bg-emerald-500 text-slate-950 shadow-md shadow-emerald-500/20 transition-all">
                 <span>-40%</span>
             </button>
 
-            <!-- 50%: Hàng tồn cuối giờ (Cam đỏ) -->
-            <button type="button" id="disc-50" onclick="setDiscount(50)"
-                class="py-2 px-1 rounded-xl font-black text-xs sm:text-sm flex flex-col items-center justify-center leading-tight text-slate-400 hover:text-orange-300 transition-all">
-                <span>-50%</span>
+            <!-- Khác: Mở nhanh -20%, -30%, -50% -->
+            <button type="button" id="disc-other-btn" onclick="toggleOtherMenu(event)"
+                class="py-2.5 px-1 rounded-xl font-black text-xs sm:text-sm flex items-center justify-center gap-0.5 leading-tight text-slate-400 transition-all">
+                <span id="disc-other-label">Khác</span>
+                <span class="text-[10px] opacity-75">▾</span>
             </button>
         </div>
     </section>
 
     <!-- 4. DẢI LỊCH SỬ 1 DÒNG (HIỂN THỊ RÕ GIÁ GỐC, % GIẢM VÀ GIÁ TEM) -->
-    <section class="px-4 py-1.5 shrink-0 flex items-center justify-between gap-2">
-        <div id="history-strip" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar flex-1 py-0.5">
+    <section class="px-4 h-11 shrink-0 flex items-center justify-between gap-2">
+        <div id="history-strip" class="h-8 flex items-center gap-1.5 overflow-x-auto no-scrollbar flex-1">
             <span class="text-[11px] text-slate-500 font-medium">Lịch sử tem sẽ hiện tại đây...</span>
         </div>
-        <button id="btn-clear-hist" onclick="clearHistory()" class="hidden shrink-0 text-[11px] font-bold text-slate-400 hover:text-red-400 px-2.5 py-1 rounded-lg bg-slate-900 border border-slate-800">
+        <button id="btn-clear-hist" onclick="clearHistory()" class="hidden shrink-0 text-[11px] font-bold text-slate-400 px-2.5 py-1 rounded-lg bg-slate-900 border border-slate-800">
             Xóa
         </button>
     </section>
@@ -165,25 +188,48 @@
     <!-- 5. BÀN PHÍM SỐ LỚN 3x4 TỐI ƯU NGÓN CÁI -->
     <footer class="px-3 pt-1 safe-bottom bg-slate-950 shrink-0 h-[50%] max-h-[395px] flex flex-col">
         <div class="grid grid-cols-3 grid-rows-4 gap-2 flex-1">
-            <button type="button" onclick="inputDigit('7')" class="key-btn bg-slate-800/90 hover:bg-slate-800 text-white font-black text-3xl rounded-2xl border border-slate-700/70 shadow-sm">7</button>
-            <button type="button" onclick="inputDigit('8')" class="key-btn bg-slate-800/90 hover:bg-slate-800 text-white font-black text-3xl rounded-2xl border border-slate-700/70 shadow-sm">8</button>
-            <button type="button" onclick="inputDigit('9')" class="key-btn bg-slate-800/90 hover:bg-slate-800 text-white font-black text-3xl rounded-2xl border border-slate-700/70 shadow-sm">9</button>
+            <button type="button" onclick="inputDigit('7')" class="key-btn bg-slate-800/90 text-white font-black text-3xl rounded-2xl border border-slate-700/70 shadow-sm">7</button>
+            <button type="button" onclick="inputDigit('8')" class="key-btn bg-slate-800/90 text-white font-black text-3xl rounded-2xl border border-slate-700/70 shadow-sm">8</button>
+            <button type="button" onclick="inputDigit('9')" class="key-btn bg-slate-800/90 text-white font-black text-3xl rounded-2xl border border-slate-700/70 shadow-sm">9</button>
 
-            <button type="button" onclick="inputDigit('4')" class="key-btn bg-slate-800/90 hover:bg-slate-800 text-white font-black text-3xl rounded-2xl border border-slate-700/70 shadow-sm">4</button>
-            <button type="button" onclick="inputDigit('5')" class="key-btn bg-slate-800/90 hover:bg-slate-800 text-white font-black text-3xl rounded-2xl border border-slate-700/70 shadow-sm">5</button>
-            <button type="button" onclick="inputDigit('6')" class="key-btn bg-slate-800/90 hover:bg-slate-800 text-white font-black text-3xl rounded-2xl border border-slate-700/70 shadow-sm">6</button>
+            <button type="button" onclick="inputDigit('4')" class="key-btn bg-slate-800/90 text-white font-black text-3xl rounded-2xl border border-slate-700/70 shadow-sm">4</button>
+            <button type="button" onclick="inputDigit('5')" class="key-btn bg-slate-800/90 text-white font-black text-3xl rounded-2xl border border-slate-700/70 shadow-sm">5</button>
+            <button type="button" onclick="inputDigit('6')" class="key-btn bg-slate-800/90 text-white font-black text-3xl rounded-2xl border border-slate-700/70 shadow-sm">6</button>
 
-            <button type="button" onclick="inputDigit('1')" class="key-btn bg-slate-800/90 hover:bg-slate-800 text-white font-black text-3xl rounded-2xl border border-slate-700/70 shadow-sm">1</button>
-            <button type="button" onclick="inputDigit('2')" class="key-btn bg-slate-800/90 hover:bg-slate-800 text-white font-black text-3xl rounded-2xl border border-slate-700/70 shadow-sm">2</button>
-            <button type="button" onclick="inputDigit('3')" class="key-btn bg-slate-800/90 hover:bg-slate-800 text-white font-black text-3xl rounded-2xl border border-slate-700/70 shadow-sm">3</button>
+            <button type="button" onclick="inputDigit('1')" class="key-btn bg-slate-800/90 text-white font-black text-3xl rounded-2xl border border-slate-700/70 shadow-sm">1</button>
+            <button type="button" onclick="inputDigit('2')" class="key-btn bg-slate-800/90 text-white font-black text-3xl rounded-2xl border border-slate-700/70 shadow-sm">2</button>
+            <button type="button" onclick="inputDigit('3')" class="key-btn bg-slate-800/90 text-white font-black text-3xl rounded-2xl border border-slate-700/70 shadow-sm">3</button>
 
-            <button type="button" onclick="clearBuffer()" class="key-btn bg-red-950/60 hover:bg-red-900/60 text-red-400 font-extrabold text-xl rounded-2xl border border-red-900/50">C</button>
-            <button type="button" onclick="inputDigit('0')" class="key-btn bg-slate-800/90 hover:bg-slate-800 text-white font-black text-3xl rounded-2xl border border-slate-700/70 shadow-sm">0</button>
-            <button type="button" onclick="backspaceBuffer()" aria-label="Xóa 1 số hoặc sửa số vừa chốt" class="key-btn bg-amber-950/60 hover:bg-amber-900/60 text-amber-400 font-extrabold text-2xl rounded-2xl border border-amber-900/50 flex flex-col items-center justify-center leading-none gap-0.5">
-                <span>⌫</span>
+            <button type="button" onclick="clearBuffer()" class="key-btn bg-red-950/60 text-red-400 font-extrabold text-2xl leading-none rounded-2xl border border-red-900/50 flex items-center justify-center">C</button>
+            <button type="button" onclick="inputDigit('0')" class="key-btn bg-slate-800/90 text-white font-black text-3xl rounded-2xl border border-slate-700/70 shadow-sm">0</button>
+            <button type="button" onclick="backspaceBuffer()" aria-label="Xóa 1 số hoặc sửa số vừa chốt" class="key-btn bg-amber-950/60 text-amber-400 rounded-2xl border border-amber-900/50 flex items-center justify-center">
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" class="w-[26px] h-[26px]" aria-hidden="true">
+                    <path d="M10 5a2 2 0 0 0-1.344.519l-6.328 5.74a1 1 0 0 0 0 1.481l6.328 5.741A2 2 0 0 0 10 19h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2z"/>
+                    <path d="m12 9 6 6"/>
+                    <path d="m18 9-6 6"/>
+                </svg>
             </button>
         </div>
     </footer>
+
+    <!-- Modal xác nhận chuyển mức giảm giá -->
+    <div id="confirm-discount-modal" class="hidden fixed inset-0 z-50 bg-slate-950/75 backdrop-blur-xs flex items-center justify-center p-5" onclick="cancelDiscountChange()">
+        <div class="w-full max-w-xs bg-slate-900 border border-slate-700 rounded-3xl p-5 shadow-2xl flex flex-col gap-4 animate-pop" onclick="event.stopPropagation()">
+            <div class="text-center flex flex-col items-center gap-2">
+                <span id="confirm-badge" class="px-3 py-1 rounded-xl text-sm font-black border"></span>
+                <h2 id="confirm-title" class="text-lg font-black text-slate-100"></h2>
+                <p id="confirm-desc" class="text-xs font-medium text-slate-400 leading-relaxed"></p>
+            </div>
+            <div class="grid grid-cols-2 gap-2.5">
+                <button type="button" onclick="cancelDiscountChange()" class="py-3 rounded-2xl font-bold text-sm bg-slate-800 text-slate-300 transition-all">
+                    Hủy
+                </button>
+                <button type="button" id="confirm-apply-btn" onclick="confirmDiscountChange()" class="py-3 rounded-2xl font-black text-sm transition-all">
+                    Xác nhận
+                </button>
+            </div>
+        </div>
+    </div>
     </div>
 
     <script>
@@ -194,7 +240,7 @@
             40: {
                 percent: 40,
                 multiplier: 0.6,
-                label: 'Thường dùng',
+                modeText: 'Ghi Tem',
                 dotClass: 'bg-emerald-400',
                 headerText: 'text-emerald-400',
                 cardBorder: 'border-emerald-500/40',
@@ -202,7 +248,7 @@
                 badgeClass: 'bg-emerald-500/20 text-emerald-400 border-emerald-500/30',
                 stampText: 'text-emerald-400',
                 btnActive: 'bg-emerald-500 text-slate-950 shadow-md shadow-emerald-500/25',
-                btnInactive: 'text-slate-400 hover:text-emerald-300',
+                btnInactive: 'text-slate-400',
                 histCard: 'bg-emerald-950/70 border-emerald-700/70 text-emerald-200',
                 histBadge: 'bg-emerald-500/20 text-emerald-300',
                 histTag: 'text-emerald-400'
@@ -210,7 +256,7 @@
             25: {
                 percent: 25,
                 multiplier: 0.75,
-                label: 'Đặc biệt',
+                modeText: 'Ghi Tem',
                 dotClass: 'bg-sky-400',
                 headerText: 'text-sky-400',
                 cardBorder: 'border-sky-500/40',
@@ -218,15 +264,47 @@
                 badgeClass: 'bg-sky-500/20 text-sky-400 border-sky-500/30',
                 stampText: 'text-sky-400',
                 btnActive: 'bg-sky-500 text-slate-950 shadow-md shadow-sky-500/25',
-                btnInactive: 'text-slate-400 hover:text-sky-300',
+                btnInactive: 'text-slate-400',
                 histCard: 'bg-sky-950/70 border-sky-700/70 text-sky-200',
                 histBadge: 'bg-sky-500/20 text-sky-300',
                 histTag: 'text-sky-400'
             },
+            20: {
+                percent: 20,
+                multiplier: 0.8,
+                modeText: 'Tính Giá',
+                dotClass: 'bg-violet-400',
+                headerText: 'text-violet-400',
+                cardBorder: 'border-violet-500/45',
+                cardFlash: ['border-violet-400', 'bg-violet-950/25'],
+                badgeClass: 'bg-violet-500/20 text-violet-400 border-violet-500/30',
+                stampText: 'text-violet-400',
+                btnActive: 'bg-violet-500 text-slate-950 shadow-md shadow-violet-500/25',
+                btnInactive: 'text-slate-300',
+                histCard: 'bg-violet-950/70 border-violet-700/70 text-violet-200',
+                histBadge: 'bg-violet-500/20 text-violet-300',
+                histTag: 'text-violet-400'
+            },
+            30: {
+                percent: 30,
+                multiplier: 0.7,
+                modeText: 'Tính Giá',
+                dotClass: 'bg-amber-400',
+                headerText: 'text-amber-400',
+                cardBorder: 'border-amber-500/45',
+                cardFlash: ['border-amber-400', 'bg-amber-950/25'],
+                badgeClass: 'bg-amber-500/20 text-amber-400 border-amber-500/30',
+                stampText: 'text-amber-400',
+                btnActive: 'bg-amber-500 text-slate-950 shadow-md shadow-amber-500/25',
+                btnInactive: 'text-slate-300',
+                histCard: 'bg-amber-950/70 border-amber-700/70 text-amber-200',
+                histBadge: 'bg-amber-500/20 text-amber-300',
+                histTag: 'text-amber-400'
+            },
             50: {
                 percent: 50,
                 multiplier: 0.5,
-                label: 'Cuối giờ',
+                modeText: 'Tính Giá',
                 dotClass: 'bg-orange-400',
                 headerText: 'text-orange-400',
                 cardBorder: 'border-orange-500/45',
@@ -234,14 +312,19 @@
                 badgeClass: 'bg-orange-500/20 text-orange-400 border-orange-500/30',
                 stampText: 'text-orange-400',
                 btnActive: 'bg-orange-500 text-slate-950 shadow-md shadow-orange-500/25',
-                btnInactive: 'text-slate-400 hover:text-orange-300',
+                btnInactive: 'text-slate-300',
                 histCard: 'bg-orange-950/70 border-orange-700/70 text-orange-200',
                 histBadge: 'bg-orange-500/20 text-orange-300',
                 histTag: 'text-orange-400'
             }
         };
 
+        const PRIMARY_DISCOUNTS = [25, 40];
+        const OTHER_DISCOUNTS = [20, 30, 50];
+        const ALL_FLASH_CLASSES = Object.values(DISCOUNT_THEMES).flatMap(t => t.cardFlash);
+
         let currentDiscount = 40;  // Mặc định 40%
+        let pendingDiscount = null;
         let targetDigits = 3;      // 3 số (VD: 345 -> 34,5) hoặc 4 số (VD: 1254 -> 125,4)
         let rawDigits = '';        // Chuỗi chữ số đang gõ dở
         let isShowingResult = false; // Đánh dấu màn hình đang hiển thị kết quả vừa chốt
@@ -258,6 +341,14 @@
         const elDots = document.getElementById('digit-dots');
         const elHistory = document.getElementById('history-strip');
         const elBtnClearHist = document.getElementById('btn-clear-hist');
+        const elOtherMenu = document.getElementById('other-discount-menu');
+        const elOtherBtn = document.getElementById('disc-other-btn');
+        const elOtherLabel = document.getElementById('disc-other-label');
+        const elConfirmModal = document.getElementById('confirm-discount-modal');
+        const elConfirmBadge = document.getElementById('confirm-badge');
+        const elConfirmTitle = document.getElementById('confirm-title');
+        const elConfirmDesc = document.getElementById('confirm-desc');
+        const elConfirmApplyBtn = document.getElementById('confirm-apply-btn');
 
         function haptic(ms = 12) {
             if (navigator.vibrate) {
@@ -265,28 +356,81 @@
             }
         }
 
+        function closeOtherMenu() {
+            elOtherMenu.classList.add('hidden');
+        }
+
+        function toggleOtherMenu(e) {
+            if (e) e.stopPropagation();
+            haptic(12);
+            elOtherMenu.classList.toggle('hidden');
+        }
+
+        function selectOtherDiscount(percent) {
+            closeOtherMenu();
+            setDiscount(percent);
+        }
+
+        document.addEventListener('click', (e) => {
+            if (!elOtherMenu.classList.contains('hidden') && !elOtherMenu.contains(e.target) && !elOtherBtn.contains(e.target)) {
+                closeOtherMenu();
+            }
+        });
+
         function flashCard() {
             const theme = DISCOUNT_THEMES[currentDiscount];
             elCard.classList.remove(theme.cardBorder);
             elCard.classList.add(...theme.cardFlash);
             setTimeout(() => {
                 const activeTheme = DISCOUNT_THEMES[currentDiscount];
-                elCard.classList.remove('border-emerald-400', 'bg-emerald-950/25', 'border-sky-400', 'bg-sky-950/25', 'border-orange-400', 'bg-orange-950/25');
+                elCard.classList.remove(...ALL_FLASH_CLASSES);
                 elCard.classList.add(activeTheme.cardBorder);
             }, 220);
         }
 
-        // Chuyển đổi mức giảm giá (40%, 25%, 50%)
+        // Request confirmation before switching to a different discount percentage
         function setDiscount(percent) {
+            if (!DISCOUNT_THEMES[percent]) return;
+            closeOtherMenu();
+            if (percent === currentDiscount) return;
+
+            const theme = DISCOUNT_THEMES[percent];
+            pendingDiscount = percent;
+            haptic(12);
+
+            elConfirmBadge.textContent = `-${percent}% • ${theme.modeText}`;
+            elConfirmBadge.className = `px-3 py-1 rounded-xl text-xs font-black border ${theme.badgeClass}`;
+            elConfirmTitle.textContent = `Chuyển sang giảm ${percent}%?`;
+            elConfirmDesc.textContent = isShowingResult
+                ? `Đang ở -${currentDiscount}%. Số vừa tính sẽ tự cập nhật theo -${percent}%.`
+                : `Đang ở mức -${currentDiscount}%. Xác nhận để đổi sang -${percent}%.`;
+            elConfirmApplyBtn.className = `py-3 rounded-2xl font-black text-sm transition-all ${theme.btnActive}`;
+            elConfirmModal.classList.remove('hidden');
+        }
+
+        function cancelDiscountChange() {
+            pendingDiscount = null;
+            elConfirmModal.classList.add('hidden');
+        }
+
+        function confirmDiscountChange() {
+            if (pendingDiscount === null) return;
+            const nextPercent = pendingDiscount;
+            cancelDiscountChange();
+            applyDiscount(nextPercent);
+        }
+
+        // Apply discount percentage (primary: 25%, 40%; secondary: 20%, 30%, 50%)
+        function applyDiscount(percent) {
             if (!DISCOUNT_THEMES[percent]) return;
             const prevDiscount = currentDiscount;
             currentDiscount = percent;
             const theme = DISCOUNT_THEMES[percent];
             haptic(16);
 
-            // 1. Cập nhật Header & Badge
+            // 1. Update Header & Badge
             elHeaderDot.className = `w-2.5 h-2.5 rounded-full ${theme.dotClass} animate-pulse`;
-            elHeaderTitle.textContent = `Giảm ${percent}% • Ghi Tem`;
+            elHeaderTitle.textContent = `Giảm ${percent}% • ${theme.modeText}`;
             elHeaderTitle.className = `font-black text-sm tracking-wide uppercase ${theme.headerText}`;
 
             elBadge.textContent = `-${percent}%`;
@@ -294,13 +438,24 @@
 
             elCard.className = `bg-slate-900 border-2 ${theme.cardBorder} rounded-3xl p-4 flex flex-col items-center justify-between h-full shadow-2xl relative overflow-hidden transition-colors duration-150`;
 
-            // 2. Cập nhật trạng thái 3 nút chọn mức giảm
-            [25, 40, 50].forEach(p => {
+            // 2. Update primary buttons (-25%, -40%), "Khác" trigger, and secondary popover buttons
+            PRIMARY_DISCOUNTS.forEach(p => {
                 const btn = document.getElementById(`disc-${p}`);
                 const t = DISCOUNT_THEMES[p];
                 const isSelected = p === percent;
                 const sizeClass = p === 40 ? 'text-sm sm:text-base' : 'text-xs sm:text-sm';
-                btn.className = `py-2 px-1 rounded-xl font-black ${sizeClass} flex flex-col items-center justify-center leading-tight transition-all ${isSelected ? t.btnActive : t.btnInactive}`;
+                btn.className = `py-2.5 px-1 rounded-xl font-black ${sizeClass} flex items-center justify-center leading-tight transition-all ${isSelected ? t.btnActive : t.btnInactive}`;
+            });
+
+            const isOtherSelected = OTHER_DISCOUNTS.includes(percent);
+            elOtherLabel.textContent = isOtherSelected ? `-${percent}%` : 'Khác';
+            elOtherBtn.className = `py-2.5 px-1 rounded-xl font-black text-xs sm:text-sm flex items-center justify-center gap-0.5 leading-tight transition-all ${isOtherSelected ? theme.btnActive : 'text-slate-400'}`;
+
+            OTHER_DISCOUNTS.forEach(p => {
+                const btn = document.getElementById(`disc-${p}`);
+                const t = DISCOUNT_THEMES[p];
+                const isSelected = p === percent;
+                btn.className = `w-full py-2.5 px-3 rounded-xl font-black text-sm flex items-center justify-between transition-all ${isSelected ? t.btnActive : t.btnInactive}`;
             });
 
             // 3. Xử lý thông minh theo trạng thái hiện tại:
@@ -329,10 +484,10 @@
             const btn4 = document.getElementById('mode-4');
             if (count === 3) {
                 btn3.className = "px-2.5 py-1.5 rounded-lg bg-slate-700 text-white transition-all";
-                btn4.className = "px-2.5 py-1.5 rounded-lg text-slate-400 hover:text-white transition-all";
+                btn4.className = "px-2.5 py-1.5 rounded-lg text-slate-400 transition-all";
             } else {
                 btn4.className = "px-2.5 py-1.5 rounded-lg bg-slate-700 text-white transition-all";
-                btn3.className = "px-2.5 py-1.5 rounded-lg text-slate-400 hover:text-white transition-all";
+                btn3.className = "px-2.5 py-1.5 rounded-lg text-slate-400 transition-all";
             }
 
             resetDisplayToIdle();
@@ -357,8 +512,9 @@
             const exact = Math.round(originalVal * theme.multiplier * 1e6) / 1e6;
             const isExactInt = Math.abs(exact - Math.round(exact)) < 1e-7;
             const floored = Math.floor(exact + 1e-9);
-            const isNearThreshold = !isExactInt && (exact - floored) >= 0.9 - 1e-7;
-            const tag = floored + 1;
+            // Auto-add +1 for 40% and 25% when fractional part >= 0.90 to cover hidden decimals and scale drift; 50% is exact with 1 decimal
+            const isNearThreshold = discountPercent !== 50 && !isExactInt && (exact - floored) >= 0.9 - 1e-7;
+            const tag = floored + 1 + (isNearThreshold ? 1 : 0);
             return { originalVal, exact, tag, isExactInt, isNearThreshold, discountPercent };
         }
 
@@ -372,7 +528,7 @@
             elFormula.textContent = customFormula || `Bấm ${targetDigits} số (VD: ${targetDigits === 3 ? '3-4-5' : '1-2-5-4'}) để tự động tính`;
         }
 
-        function renderDraftState(prefixNote = '') {
+        function renderDraftState() {
             isShowingResult = false;
             renderDots();
             const pad = rawDigits.padEnd(targetDigits, '_');
@@ -385,7 +541,7 @@
 
             elStamp.textContent = draftRes.tag;
             elStamp.className = `${STAMP_BASE_CLASS} text-slate-600/80`;
-            elFormula.innerHTML = `${prefixNote}Đang nhập <span class="text-amber-400">${rawDigits.length}/${targetDigits}</span> số • Giảm ${currentDiscount}% (tạm tính ~${draftRes.tag})`;
+            elFormula.innerHTML = `Đang nhập <span class="text-amber-400">${rawDigits.length}/${targetDigits}</span> số • Giảm ${currentDiscount}% (tạm tính ~${draftRes.tag})`;
         }
 
         function renderCommittedResult(res) {
@@ -401,12 +557,10 @@
             flashCard();
 
             const multPercent = Math.round(theme.multiplier * 100);
-            const extraNote = res.isExactInt ? ' (+1 bù cân)' : '';
-            // Highlight near-threshold decimals (>= 0.90) where the rounding buffer is under 100 VND
-            const tailNote = res.isNearThreshold
-                ? ` • <span class="text-amber-300">Sát ngưỡng, cân nhắc +1</span>`
-                : `${extraNote} → tem <span class="${theme.stampText} font-black">${res.tag}</span>`;
-            elFormula.innerHTML = `${fmtVN(res.originalVal)} × ${multPercent}% = <span class="text-slate-200">${fmtVN(res.exact)}</span>${tailNote}`;
+            const extraNote = res.isExactInt
+                ? ' (+1 bù cân)'
+                : (res.isNearThreshold ? ' <span class="text-amber-300">(+1 sát ngưỡng)</span>' : '');
+            elFormula.innerHTML = `${fmtVN(res.originalVal)} × ${multPercent}% = <span class="text-slate-200">${fmtVN(res.exact)}</span>${extraNote} → tem <span class="${theme.stampText} font-black">${res.tag}</span>`;
 
             elDots.innerHTML = Array(targetDigits).fill(`<span class="w-2.5 h-2.5 rounded-full ${theme.dotClass}"></span>`).join('');
         }
@@ -450,8 +604,8 @@
                 return;
             }
 
-            // Hoàn tác mục vừa chốt ở đầu lịch sử
-            if (history.length > 0) {
+            // Only undo the just-committed result; do nothing once the display is already idle
+            if (isShowingResult && history.length > 0) {
                 const lastItem = history.shift();
                 renderHistory();
 
@@ -462,16 +616,16 @@
                     const btn4 = document.getElementById('mode-4');
                     if (targetDigits === 3) {
                         btn3.className = "px-2.5 py-1.5 rounded-lg bg-slate-700 text-white transition-all";
-                        btn4.className = "px-2.5 py-1.5 rounded-lg text-slate-400 hover:text-white transition-all";
+                        btn4.className = "px-2.5 py-1.5 rounded-lg text-slate-400 transition-all";
                     } else {
                         btn4.className = "px-2.5 py-1.5 rounded-lg bg-slate-700 text-white transition-all";
-                        btn3.className = "px-2.5 py-1.5 rounded-lg text-slate-400 hover:text-white transition-all";
+                        btn3.className = "px-2.5 py-1.5 rounded-lg text-slate-400 transition-all";
                     }
                 }
 
                 rawDigits = itemDigits.slice(0, -1);
                 if (rawDigits.length > 0) {
-                    renderDraftState('<span class="text-amber-300 font-extrabold">Đã hoàn tác:</span> ');
+                    renderDraftState();
                 } else {
                     resetDisplayToIdle();
                 }
@@ -516,6 +670,16 @@
 
         // Hỗ trợ bàn phím cứng trên máy tính (số 0-9, Backspace, Esc, phím tắt Q/W/E đổi nhanh 25%/40%/50%)
         document.addEventListener('keydown', (e) => {
+            if (pendingDiscount !== null) {
+                if (e.key === 'Escape') {
+                    e.preventDefault();
+                    cancelDiscountChange();
+                } else if (e.key === 'Enter') {
+                    e.preventDefault();
+                    confirmDiscountChange();
+                }
+                return;
+            }
             if (/^[0-9]$/.test(e.key)) {
                 e.preventDefault();
                 inputDigit(e.key);
