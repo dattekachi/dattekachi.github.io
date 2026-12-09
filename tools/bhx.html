@@ -29,10 +29,17 @@
             -webkit-touch-callout: none;
         }
         html, body {
-            height: 100dvh;
+            height: 100%;
             overflow: hidden;
             overscroll-behavior: none;
             touch-action: manipulation;
+        }
+        /* Use explicit CSS for iOS standalone safe areas instead of dvh/arbitrary classes */
+        .safe-top {
+            padding-top: max(0.75rem, calc(env(safe-area-inset-top) + 0.25rem));
+        }
+        .safe-bottom {
+            padding-bottom: max(1.25rem, env(safe-area-inset-bottom));
         }
         .key-btn {
             transition: transform 0.06s ease, background-color 0.08s ease;
@@ -53,7 +60,7 @@
 <body class="bg-slate-950 text-slate-100 flex flex-col justify-between select-none max-w-md mx-auto">
 
     <!-- 1. THANH TRÊN CÙNG TỐI GIẢN -->
-    <header class="px-4 pt-[max(0.75rem,env(safe-area-inset-top))] pb-1.5 flex items-center justify-between gap-2 shrink-0">
+    <header class="px-4 safe-top pb-1.5 flex items-center justify-between gap-2 shrink-0">
         <div class="flex items-center gap-2">
             <span id="header-dot" class="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse"></span>
             <h1 id="header-title" class="font-black text-sm tracking-wide uppercase text-emerald-400">Giảm 40% • Ghi Tem</h1>
@@ -144,7 +151,7 @@
     </section>
 
     <!-- 5. BÀN PHÍM SỐ LỚN 3x4 TỐI ƯU NGÓN CÁI -->
-    <footer class="px-3 pt-1 pb-[max(1.25rem,env(safe-area-inset-bottom))] bg-slate-950 shrink-0 h-[50dvh] max-h-[395px] flex flex-col">
+    <footer class="px-3 pt-1 safe-bottom bg-slate-950 shrink-0 h-[50%] max-h-[395px] flex flex-col">
         <div class="grid grid-cols-3 grid-rows-4 gap-2 flex-1">
             <button type="button" onclick="inputDigit('7')" class="key-btn bg-slate-800/90 hover:bg-slate-800 text-white font-black text-3xl rounded-2xl border border-slate-700/70 shadow-sm">7</button>
             <button type="button" onclick="inputDigit('8')" class="key-btn bg-slate-800/90 hover:bg-slate-800 text-white font-black text-3xl rounded-2xl border border-slate-700/70 shadow-sm">8</button>

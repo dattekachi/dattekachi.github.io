@@ -1,4 +1,4 @@
-const CACHE_NAME = 'bhx-tem-v1';
+const CACHE_NAME = 'bhx-tem-v2';
 const APP_SHELL = [
     './bhx.html',
     './bhx-manifest.json',
