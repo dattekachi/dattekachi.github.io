@@ -43,7 +43,7 @@
             padding-top: max(0.75rem, env(safe-area-inset-top));
         }
         .safe-bottom {
-            padding-bottom: max(1rem, env(safe-area-inset-bottom));
+            padding-bottom: max(0.75rem, env(safe-area-inset-bottom));
         }
         /* Scale stamp number dynamically against the result box itself */
         .stamp-box {
@@ -210,6 +210,9 @@
                 </svg>
             </button>
         </div>
+        <p class="mt-2 text-center text-[10px] font-medium text-slate-600 tracking-wide shrink-0">
+            © 2026 Nguyễn Thành Đạt • v1.1
+        </p>
     </footer>
 
     <!-- Modal xác nhận chuyển mức giảm giá -->
@@ -512,8 +515,10 @@
             const exact = Math.round(originalVal * theme.multiplier * 1e6) / 1e6;
             const isExactInt = Math.abs(exact - Math.round(exact)) < 1e-7;
             const floored = Math.floor(exact + 1e-9);
-            // Auto-add +1 for 40% and 25% when fractional part >= 0.90 to cover hidden decimals and scale drift; 50% is exact with 1 decimal
-            const isNearThreshold = discountPercent !== 50 && !isExactInt && (exact - floored) >= 0.9 - 1e-7;
+            // Check whether worst-case hidden decimals (xx,x99) cross into the next integer
+            const maxExact = Math.round((originalVal + 0.099) * theme.multiplier * 1e6) / 1e6;
+            const maxFloored = Math.floor(maxExact + 1e-9);
+            const isNearThreshold = !isExactInt && maxFloored > floored;
             const tag = floored + 1 + (isNearThreshold ? 1 : 0);
             return { originalVal, exact, tag, isExactInt, isNearThreshold, discountPercent };
         }
